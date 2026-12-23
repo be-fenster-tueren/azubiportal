@@ -51,6 +51,14 @@ export function DatePicker({
   const [open, setOpen] = React.useState(false);
   const selected = value ? fromIsoDate(value) : undefined;
 
+  /*
+   * Ohne Grenzen endet die Navigation von react-day-picker mit dem laufenden
+   * Jahr – Termine im Folgejahr ließen sich dann nicht mehr wählen.
+   */
+  const thisYear = new Date().getFullYear();
+  const navStart = new Date(Math.min(thisYear - 5, selected?.getFullYear() ?? thisYear), 0, 1);
+  const navEnd = new Date(Math.max(thisYear + 10, selected?.getFullYear() ?? thisYear), 11, 31);
+
   return (
     <div className={cn("space-y-1.5", className)}>
       {label && <Label htmlFor={id}>{label}</Label>}
@@ -89,6 +97,8 @@ export function DatePicker({
             weekStartsOn={1}
             captionLayout="dropdown"
             defaultMonth={selected}
+            startMonth={navStart}
+            endMonth={navEnd}
             selected={selected}
             disabled={buildDisabled(min, max)}
             onSelect={(date) => {
